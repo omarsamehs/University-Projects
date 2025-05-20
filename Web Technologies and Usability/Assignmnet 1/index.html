@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenStreetMap with Leaflet</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+</head>
+<body>
+    <h1>Welcome to the GUC!</h1>
+    <div id="map-container">
+        <div id="map"></div>
+    </div>
+
+    <!-- User Input for Adding Points -->
+    
+    
+    
+    
+    
+    
+    
+<div id="controls">   
+    <div>
+        <h2>Add a Point to the map!</h2>
+        <label><h3>Latitude:</h3> <input type="text" id="latitude1"></label>
+        <label><h3>Longitude:</h3> <input type="text" id="longitude1"></label>
+        <button onclick="addPoint()">Show Point</button>
+    </div>
+
+    <!-- User Input for Drawing Path -->
+    
+     <div>
+        <h2>This will draw a path between two points</h2>
+        <label><h3>Latitude 1:</h3> <input type="text" id="lat2"></label>
+        <label><h3>Longitude 1:</h3> <input type="text" id="lon2"></label>
+        <label><h3>Latitude 2:</h3> <input type="text" id="lat3"></label>
+        <label><h3>Longitude 2:</h3> <input type="text" id="lon3"></label>
+        <button onclick="drawPath()">Draw Path</button>
+ 
+    
+    
+        <div>
+        <h2>This will calculate distance between two points</h2>
+        <label><h3>Latitude 1:</h3> <input type="text" id="lat4"></label>
+        <label><h3>Longitude 1:</h3> <input type="text" id="lon4"></label>
+        <label><h3>Latitude 2:</h3> <input type="text" id="lat5"></label>
+        <label><h3>Longitude 2:</h3> <input type="text" id="lon5"></label>
+        <button onclick="showDistance()">Calculate Distance</button>
+        </div>
+  
+    </div>
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

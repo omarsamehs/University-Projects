@@ -1,0 +1,42 @@
+h1,h2,h3{
+    font-family: 'Times New Roman', Times, serif;
+  
+}
+
+h1{
+    font-size: 32pt;
+    color:black;
+    
+}
+
+h2{
+    font-size: 20pt;
+    color:red
+}
+
+h3{
+    font-size: 14pt;
+    color: black;
+}
+
+#map {
+    width: 800px;
+    height: 800px;
+    position: absolute;
+    top: 100px;
+    left: 200px;
+    border: 2px solid black;
+}
+
+body{
+    background-color: white;
+}
+
+#map-container {
+    text-align: center;
+    margin-bottom: 50px; /* Creates space below the map */
+}
+
+#controls {
+    margin-top: 850px; /* Space after the map */
+}
