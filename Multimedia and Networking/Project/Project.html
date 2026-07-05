@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AES Building Blocks Simulator</title>
+  <style>
+    :root {
+      --bg: #020617;
+      --bg-card: #0b1120;
+      --bg-soft: #020617;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.08);
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --border-subtle: #1f2933;
+      --danger: #f97373;
+      --font-mono: "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0, #020617 55%);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px 12px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1100px;
+      background: rgba(15, 23, 42, 0.98);
+      border-radius: 16px;
+      padding: 20px 24px 24px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      padding-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      letter-spacing: 0.04em;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      max-width: 420px;
+    }
+
+    .badge {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.6);
+      white-space: nowrap;
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 14px 14px 16px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .panel-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel-title span {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 400;
+    }
+
+    textarea {
+      width: 100%;
+      margin-top: 4px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-soft);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      resize: vertical;
+      min-height: 70px;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    textarea::placeholder {
+      color: #6b7280;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      border: 1px solid transparent;
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-main);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.07s ease, box-shadow 0.12s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn span.shortcut {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      opacity: 0.8;
+    }
+
+    .btn:hover {
+      background: #020617;
+      transform: translateY(-1px);
+      box-shadow: 0 7px 18px rgba(15, 23, 42, 0.8);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #22c55e);
+      border-color: transparent;
+      color: #0b1120;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #38bdf8, #4ade80);
+      box-shadow: 0 10px 22px rgba(56, 189, 248, 0.55);
+    }
+
+    .btn-soft {
+      border-color: rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.95);
+    }
+
+    .btn-accent-outline {
+      border-color: rgba(56, 189, 248, 0.7);
+      background: transparent;
+      color: var(--accent);
+    }
+
+    .grid-bottom {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-bottom {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    h2 {
+      font-size: 1rem;
+      margin: 0 0 6px;
+    }
+
+    #stateHex {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--accent);
+      margin-bottom: 6px;
+      word-wrap: break-word;
+    }
+
+    table.state {
+      border-collapse: collapse;
+      margin-top: 4px;
+      background: #020617;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+
+    table.state td {
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      padding: 6px 10px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      min-width: 34px;
+      color: #e5e7eb;
+    }
+
+    table.state tr:first-child td {
+      background: rgba(56, 189, 248, 0.07);
+    }
+
+    #log {
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: #020617;
+      padding: 8px 10px;
+      height: 220px;
+      overflow-y: auto;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      white-space: pre-wrap;
+    }
+
+    #log strong {
+      color: var(--accent);
+    }
+
+    .hint {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .hint code {
+      font-family: var(--font-mono);
+      background: rgba(15, 23, 42, 0.9);
+      padding: 1px 4px;
+      border-radius: 4px;
+      border: 1px solid var(--border-subtle);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>AES Building Blocks Simulator</h1>
+        <p>Explore how AddRoundKey, SubBytes, ShiftRows, and MixColumns transform the AES state, and run full AES-128 encryption round-by-round.</p>
+      </div>
+      <div class="badge">Interactive AES · 128-bit</div>
+    </header>
+
+    <!-- TOP GRID: inputs + controls -->
+    <div class="grid-main">
+      <div class="panel">
+        <div class="panel-title">
+          Input Blocks
+          <span>16 bytes each, in hex</span>
+        </div>
+
+        <label class="section-title" style="font-size:0.8rem;">Data block</label>
+        <textarea id="dataInput" rows="3"
+          placeholder="Example: 32 88 31 e0 43 5a 31 37 f6 30 98 07 a8 8d a2 34"></textarea>
+
+        <label class="section-title" style="font-size:0.8rem; margin-top:10px;">Key</label>
+        <textarea id="keyInput" rows="3"
+          placeholder="Example: 2b 28 ab 09 7e ae f7 cf 15 d2 15 4f 16 a6 88 3c"></textarea>
+
+        <div class="btn-row">
+          <button id="resetBtn" class="btn btn-primary">
+            Use Inputs
+          </button>
+        </div>
+        <div class="hint">
+          Tip: enter bytes as hex (e.g. <code>00 ff a2 ...</code>), then click <b>Use Inputs</b> to load them into the state.
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          Controls
+          <span>Apply individual steps or full AES-128</span>
+        </div>
+
+        <div class="btn-row" style="margin-bottom:6px;">
+          <button id="addKeyBtn" class="btn btn-soft">Add Round Key (XOR)</button>
+          <button id="subBytesBtn" class="btn btn-soft">SubBytes</button>
+          <button id="shiftRowsBtn" class="btn btn-soft">ShiftRows</button>
+          <button id="mixColumnsBtn" class="btn btn-soft">MixColumns</button>
+        </div>
+
+        <div class="btn-row">
+          <button id="pipelineBtn" class="btn btn-accent-outline">
+            Pipeline: AddKey → SubBytes → ShiftRows → MixColumns
+          </button>
+          <button id="fullAesBtn" class="btn btn-primary">
+            Full AES-128 (10 rounds)
+          </button>
+        </div>
+
+        <div class="hint">
+          <strong>Pipeline</strong> uses the current state and your key as one generic round.  
+          <strong>Full AES-128</strong> performs key expansion and runs all 10 rounds (including the special first and final rounds).
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM GRID: state + log -->
+    <div class="grid-bottom">
+      <div class="panel">
+        <h2>Current State</h2>
+        <div id="stateHex"></div>
+        <div id="stateMatrix"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Log</h2>
+        <div id="log"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- AES TABLES ----------
+
+    const SBOX = [
+      0x63,0x7c,0x77,0x7b,0xf2,0x6b,0x6f,0xc5,0x30,0x01,0x67,0x2b,0xfe,0xd7,0xab,0x76,
+      0xca,0x82,0xc9,0x7d,0xfa,0x59,0x47,0xf0,0xad,0xd4,0xa2,0xaf,0x9c,0xa4,0x72,0xc0,
+      0xb7,0xfd,0x93,0x26,0x36,0x3f,0xf7,0xcc,0x34,0xa5,0xe5,0xf1,0x71,0xd8,0x31,0x15,
+      0x04,0xc7,0x23,0xc3,0x18,0x96,0x05,0x9a,0x07,0x12,0x80,0xe2,0xeb,0x27,0xb2,0x75,
+      0x09,0x83,0x2c,0x1a,0x1b,0x6e,0x5a,0xa0,0x52,0x3b,0xd6,0xb3,0x29,0xe3,0x2f,0x84,
+      0x53,0xd1,0x00,0xed,0x20,0xfc,0xb1,0x5b,0x6a,0xcb,0xbe,0x39,0x4a,0x4c,0x58,0xcf,
+      0xd0,0xef,0xaa,0xfb,0x43,0x4d,0x33,0x85,0x45,0xf9,0x02,0x7f,0x50,0x3c,0x9f,0xa8,
+      0x51,0xa3,0x40,0x8f,0x92,0x9d,0x38,0xf5,0xbc,0xb6,0xda,0x21,0x10,0xff,0xf3,0xd2,
+      0xcd,0x0c,0x13,0xec,0x5f,0x97,0x44,0x17,0xc4,0xa7,0x7e,0x3d,0x64,0x5d,0x19,0x73,
+      0x60,0x81,0x4f,0xdc,0x22,0x2a,0x90,0x88,0x46,0xee,0xb8,0x14,0xde,0x5e,0x0b,0xdb,
+      0xe0,0x32,0x3a,0x0a,0x49,0x06,0x24,0x5c,0xc2,0xd3,0xac,0x62,0x91,0x95,0xe4,0x79,
+      0xe7,0xc8,0x37,0x6d,0x8d,0xd5,0x4e,0xa9,0x6c,0x56,0xf4,0xea,0x65,0x7a,0xae,0x08,
+      0xba,0x78,0x25,0x2e,0x1c,0xa6,0xb4,0xc6,0xe8,0xdd,0x74,0x1f,0x4b,0xbd,0x8b,0x8a,
+      0x70,0x3e,0xb5,0x66,0x48,0x03,0xf6,0x0e,0x61,0x35,0x57,0xb9,0x86,0xc1,0x1d,0x9e,
+      0xe1,0xf8,0x98,0x11,0x69,0xd9,0x8e,0x94,0x9b,0x1e,0x87,0xe9,0xce,0x55,0x28,0xdf,
+      0x8c,0xa1,0x89,0x0d,0xbf,0xe6,0x42,0x68,0x41,0x99,0x2d,0x0f,0xb0,0x54,0xbb,0x16
+    ];
+    const RCON = [ // only need first 10 for AES-128
+      0x00,
+      0x01,0x02,0x04,0x08,0x10,0x20,0x40,0x80,0x1b,0x36
+    ];
+
+    // keyBytes: 16 bytes -> array of 44 words (4 bytes each)
+    function keyExpansion(keyBytes) {
+      const Nk = 4, Nb = 4, Nr = 10;
+      const w = new Array(Nb * (Nr + 1)); // 44 words
+
+      // first 4 words are the key
+      for (let i = 0; i < Nk; i++) {
+        w[i] = [
+          keyBytes[4 * i],
+          keyBytes[4 * i + 1],
+          keyBytes[4 * i + 2],
+          keyBytes[4 * i + 3]
+        ];
+      }
+
+      for (let i = Nk; i < Nb * (Nr + 1); i++) {
+        let temp = w[i - 1].slice();
+        if (i % Nk === 0) {
+          // RotWord
+          temp = [temp[1], temp[2], temp[3], temp[0]];
+          // SubWord
+          temp = temp.map(b => SBOX[b]);
+          // Rcon
+          temp[0] ^= RCON[i / Nk];
+        }
+        w[i] = new Array(4);
+        for (let j = 0; j < 4; j++) {
+          w[i][j] = (w[i - Nk][j] ^ temp[j]) & 0xff;
+        }
+      }
+      return w;
+    }
+
+    function roundKeyBytes(words, round) {
+      // round 0..10 -> 4 words each
+      const start = round * 4;
+      const bytes = [];
+      for (let i = 0; i < 4; i++) {
+        const word = words[start + i];
+        bytes.push(word[0], word[1], word[2], word[3]);
+      }
+      return bytes;
+    }
+
+    // ---------- UTILITIES ----------
+
+    function logLine(text) {
+      const log = document.getElementById('log');
+      log.textContent += text + "\n";
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function parseHexBytes(str) {
+      str = str.replace(/[,;\n]/g, ' ').trim();
+      if (str.length === 0) return [];
+      let parts = str.split(/\s+/);
+      if (parts.length === 1 && parts[0].length === 32) {
+        parts = parts[0].match(/.{1,2}/g);
+      }
+      const bytes = [];
+      for (const p of parts) {
+        if (!/^[0-9a-fA-F]{1,2}$/.test(p)) continue;
+        bytes.push(parseInt(p, 16) & 0xff);
+      }
+      return bytes;
+    }
+
+    function bytesToHex(bytes) {
+      return bytes.map(b => b.toString(16).padStart(2, '0')).join(' ');
+    }
+
+    function cloneState(state) {
+      return state.map(row => row.slice());
+    }
+
+    // state is 4x4 [row][col], AES standard: fill by COLUMNS
+    function bytesToState(bytes) {
+      const s = [[], [], [], []];
+      for (let col = 0; col < 4; col++) {
+        for (let row = 0; row < 4; row++) {
+          s[row][col] = bytes[col * 4 + row];
+        }
+      }
+      return s;
+    }
+
+    function stateToBytes(state) {
+      const bytes = new Array(16);
+      for (let col = 0; col < 4; col++) {
+        for (let row = 0; row < 4; row++) {
+          bytes[col * 4 + row] = state[row][col];
+        }
+      }
+      return bytes;
+    }
+
+    function showState(state, label) {
+      const bytes = stateToBytes(state);
+      const hexText = (label ? label + ": " : "") + bytesToHex(bytes);
+      document.getElementById('stateHex').textContent = hexText;
+
+      let html = "<table class='state'><tbody>";
+      for (let r = 0; r < 4; r++) {
+        html += "<tr>";
+        for (let c = 0; c < 4; c++) {
+          html += "<td>" + state[r][c].toString(16).padStart(2, '0') + "</td>";
+        }
+        html += "</tr>";
+      }
+      html += "</tbody></table>";
+      document.getElementById('stateMatrix').innerHTML = html;
+    }
+
+    // ---------- AES CORE OPERATIONS ----------
+
+    function addRoundKey(state, keyState) {
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          state[r][c] ^= keyState[r][c];
+        }
+      }
+    }
+
+    function subBytes(state) {
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          state[r][c] = SBOX[state[r][c]];
+        }
+      }
+    }
+
+    function shiftRows(state) {
+      for (let r = 1; r < 4; r++) {
+        state[r] = state[r].slice(r).concat(state[r].slice(0, r));
+      }
+    }
+
+    function xtime(b) {
+      b &= 0xff;
+      return ((b << 1) ^ ((b & 0x80) ? 0x1b : 0x00)) & 0xff;
+    }
+
+    function mul(b, factor) {
+      b &= 0xff;
+      if (factor === 1) return b;
+      if (factor === 2) return xtime(b);
+      if (factor === 3) return xtime(b) ^ b;
+      throw new Error("Unsupported factor " + factor);
+    }
+
+    function mixSingleColumn(a) {
+      const r0 = mul(a[0],2) ^ mul(a[1],3) ^ mul(a[2],1) ^ mul(a[3],1);
+      const r1 = mul(a[0],1) ^ mul(a[1],2) ^ mul(a[2],3) ^ mul(a[3],1);
+      const r2 = mul(a[0],1) ^ mul(a[1],1) ^ mul(a[2],2) ^ mul(a[3],3);
+      const r3 = mul(a[0],3) ^ mul(a[1],1) ^ mul(a[2],1) ^ mul(a[3],2);
+      return [r0 & 0xff, r1 & 0xff, r2 & 0xff, r3 & 0xff];
+    }
+
+    function mixColumns(state) {
+      for (let c = 0; c < 4; c++) {
+        const col = [state[0][c], state[1][c], state[2][c], state[3][c]];
+        const mixed = mixSingleColumn(col);
+        for (let r = 0; r < 4; r++) {
+          state[r][c] = mixed[r];
+        }
+      }
+    }
+
+    // ---------- INTERACTION LOGIC ----------
+
+    let originalState = bytesToState(new Array(16).fill(0));
+    let keyState = bytesToState(new Array(16).fill(0));
+    let currentState = cloneState(originalState);
+
+    function resetFromInputs() {
+      const dataBytes = parseHexBytes(document.getElementById('dataInput').value);
+      const keyBytes  = parseHexBytes(document.getElementById('keyInput').value);
+
+      if (dataBytes.length !== 16 || keyBytes.length !== 16) {
+        alert("Please enter exactly 16 bytes (32 hex digits) for both data and key.");
+        return;
+      }
+      originalState = bytesToState(dataBytes);
+      keyState = bytesToState(keyBytes);
+      currentState = cloneState(originalState);
+      document.getElementById('log').textContent = "";
+      logLine("State reset from inputs.");
+      showState(currentState, "Initial state");
+    }
+
+    document.getElementById('resetBtn').onclick = resetFromInputs;
+
+    document.getElementById('addKeyBtn').onclick = () => {
+      addRoundKey(currentState, keyState);
+      logLine("AddRoundKey applied.");
+      showState(currentState, "After AddRoundKey");
+    };
+
+    document.getElementById('subBytesBtn').onclick = () => {
+      subBytes(currentState);
+      logLine("SubBytes applied.");
+      showState(currentState, "After SubBytes");
+    };
+
+    document.getElementById('shiftRowsBtn').onclick = () => {
+      shiftRows(currentState);
+      logLine("ShiftRows applied.");
+      showState(currentState, "After ShiftRows");
+    };
+
+    document.getElementById('mixColumnsBtn').onclick = () => {
+      mixColumns(currentState);
+      logLine("MixColumns applied.");
+      showState(currentState, "After MixColumns");
+    };
+
+    document.getElementById('pipelineBtn').onclick = () => {
+      logLine("One round pipeline from CURRENT state:");
+      addRoundKey(currentState, keyState);
+      logLine("  1) AddRoundKey");
+      subBytes(currentState);
+      logLine("  2) SubBytes");
+      shiftRows(currentState);
+      logLine("  3) ShiftRows");
+      mixColumns(currentState);
+      logLine("  4) MixColumns");
+      showState(currentState, "After pipeline round");
+    };
+
+    document.getElementById('fullAesBtn').onclick = () => {
+      const dataBytes = parseHexBytes(document.getElementById('dataInput').value);
+      const keyBytes  = parseHexBytes(document.getElementById('keyInput').value);
+
+      if (dataBytes.length !== 16 || keyBytes.length !== 16) {
+        alert("Please enter exactly 16 bytes (32 hex digits) for both data and key.");
+        return;
+      }
+
+      const words = keyExpansion(keyBytes);
+      let state = bytesToState(dataBytes);
+      document.getElementById('log').textContent = "";
+
+      // Round 0
+      logLine("Round 0: AddRoundKey");
+      addRoundKey(state, bytesToState(roundKeyBytes(words, 0)));
+      logLine("  State: " + bytesToHex(stateToBytes(state)));
+
+      // Rounds 1..9
+      for (let r = 1; r <= 9; r++) {
+        logLine("Round " + r + ": SubBytes → ShiftRows → MixColumns → AddRoundKey");
+        subBytes(state);
+        shiftRows(state);
+        mixColumns(state);
+        addRoundKey(state, bytesToState(roundKeyBytes(words, r)));
+        logLine("  State: " + bytesToHex(stateToBytes(state)));
+      }
+
+      // Final round 10 (no MixColumns)
+      logLine("Final Round 10: SubBytes → ShiftRows → AddRoundKey");
+      subBytes(state);
+      shiftRows(state);
+      addRoundKey(state, bytesToState(roundKeyBytes(words, 10)));
+
+      const cipherBytes = stateToBytes(state);
+      logLine("Final ciphertext: " + bytesToHex(cipherBytes));
+
+      // update currentState + UI
+      currentState = bytesToState(cipherBytes);
+      showState(currentState, "Final ciphertext");
+    };
+
+    // initial view
+    showState(currentState, "Initial state");
+  </script>
+</body>
+</html>
